@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Header } from './components/Header'
 import { FrameworkSelector } from './components/FrameworkSelector'
 import { FieldEditor } from './components/FieldEditor'
+import { ImagePromptBuilder } from './components/ImagePromptBuilder'
 import { ModifierChips } from './components/ModifierChips'
 import { PreviewPanel } from './components/PreviewPanel'
 import { QualityScore } from './components/QualityScore'
@@ -16,6 +17,7 @@ import { assemblePrompt } from './utils/promptAssembler'
 import { computeQuality } from './utils/qualityScore'
 import { copyToClipboard, parseShareLink } from './utils/export'
 import type { FrameworkId, PromptFields, CustomField, ActiveModifier, Template, AISettings, HistoryEntry } from './types'
+import { DEFAULT_AI_SETTINGS } from './types'
 import { BookOpen, Clock, ChevronRight, ChevronLeft, RotateCcw } from 'lucide-react'
 import { clsx } from 'clsx'
 
@@ -34,7 +36,18 @@ export default function App() {
   const [fields, setFields] = useLocalStorage<PromptFields>('pf-fields', {})
   const [customFields, setCustomFields] = useLocalStorage<CustomField[]>('pf-custom-fields', DEFAULT_CUSTOM_FIELDS)
   const [activeModifiers, setActiveModifiers] = useLocalStorage<ActiveModifier[]>('pf-modifiers', [])
-  const [aiSettings, setAiSettings] = useLocalStorage<AISettings>('pf-ai-settings', { apiKey: '', model: 'claude-sonnet-4-5' })
+  const [rawAiSettings, setAiSettings] = useLocalStorage<AISettings | Record<string, unknown>>('pf-ai-settings', DEFAULT_AI_SETTINGS)
+
+  // Migrate old single-provider format to multi-provider
+  const aiSettings: AISettings = useMemo(() => {
+    const raw = rawAiSettings as Record<string, unknown>
+    if (raw && typeof raw === 'object' && 'providers' in raw) {
+      return raw as unknown as AISettings
+    }
+    return DEFAULT_AI_SETTINGS
+  }, [rawAiSettings])
+
+  const setAiSettingsTyped = (s: AISettings) => setAiSettings(s)
 
   const [sidePanel, setSidePanel] = useState<SidePanel>(null)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -58,7 +71,9 @@ export default function App() {
   )
 
   const { score, checks } = useMemo(
-    () => computeQuality(framework, fields, customFields, activeModifiers, prompt),
+    () => framework === 'image'
+      ? { score: 0, checks: [] }
+      : computeQuality(framework, fields, customFields, activeModifiers, prompt),
     [framework, fields, customFields, activeModifiers, prompt]
   )
 
@@ -214,17 +229,25 @@ export default function App() {
                 </button>
               </div>
 
-              <FieldEditor
-                frameworkId={framework}
-                fields={fields}
-                customFields={customFields}
-                onFieldChange={handleFieldChange}
-                onCustomFieldChange={handleCustomFieldChange}
-                onAddCustomField={handleAddCustomField}
-                onRemoveCustomField={handleRemoveCustomField}
-              />
+              {framework === 'image' ? (
+                <ImagePromptBuilder
+                  fields={fields}
+                  onFieldChange={handleFieldChange}
+                />
+              ) : (
+                <FieldEditor
+                  frameworkId={framework}
+                  fields={fields}
+                  customFields={customFields}
+                  onFieldChange={handleFieldChange}
+                  onCustomFieldChange={handleCustomFieldChange}
+                  onAddCustomField={handleAddCustomField}
+                  onRemoveCustomField={handleRemoveCustomField}
+                />
+              )}
             </section>
 
+            {framework !== 'image' && (
             <section>
               <ModifierChips
                 activeModifiers={activeModifiers}
@@ -232,6 +255,7 @@ export default function App() {
                 onUpdateInput={handleUpdateModifierInput}
               />
             </section>
+            )}
 
             <div className="flex items-center justify-end">
               <button
@@ -252,7 +276,7 @@ export default function App() {
 
             <AIAssistant
               settings={aiSettings}
-              onSettingsChange={setAiSettings}
+              onSettingsChange={setAiSettingsTyped}
               prompt={prompt}
             />
 
@@ -287,9 +311,11 @@ export default function App() {
                   activeModifiers={activeModifiers}
                 />
               </div>
-              <div className="border-t border-gray-800 p-4 flex-shrink-0">
-                <QualityScore score={score} checks={checks} />
-              </div>
+              {framework !== 'image' && (
+                <div className="border-t border-gray-800 p-4 flex-shrink-0">
+                  <QualityScore score={score} checks={checks} />
+                </div>
+              )}
             </>
           )}
         </aside>

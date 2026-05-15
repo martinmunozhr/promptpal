@@ -65,4 +65,10 @@ export const FRAMEWORKS: Framework[] = [
     description: 'Campos libres — agregá y remové secciones a medida',
     fields: [],
   },
+  {
+    id: 'image',
+    name: 'Imagen',
+    description: 'Prompts para generación de imágenes — Midjourney, DALL-E, SD, Flux, Ideogram',
+    fields: [],
+  },
 ]

@@ -1,4 +1,4 @@
-export type FrameworkId = 'rtf' | 'crispe' | 'risen' | 'costar' | 'cot' | 'custom'
+export type FrameworkId = 'rtf' | 'crispe' | 'risen' | 'costar' | 'cot' | 'custom' | 'image'
 
 export interface FieldDefinition {
   key: string
@@ -70,7 +70,31 @@ export interface QualityCheck {
   weight: number
 }
 
-export interface AISettings {
+// AI providers
+export type AIProvider = 'anthropic' | 'openai' | 'gemini' | 'grok' | 'azure'
+
+export interface ProviderSettings {
   apiKey: string
   model: string
+  endpoint?: string   // Azure only
+  deployment?: string // Azure only
 }
+
+export interface AISettings {
+  activeProvider: AIProvider
+  providers: Record<AIProvider, ProviderSettings>
+}
+
+export const DEFAULT_AI_SETTINGS: AISettings = {
+  activeProvider: 'anthropic',
+  providers: {
+    anthropic: { apiKey: '', model: 'claude-sonnet-4-5' },
+    openai: { apiKey: '', model: 'gpt-4o' },
+    gemini: { apiKey: '', model: 'gemini-2.0-flash' },
+    grok: { apiKey: '', model: 'grok-3-mini' },
+    azure: { apiKey: '', model: 'gpt-4o', endpoint: '', deployment: 'gpt-4o' },
+  },
+}
+
+// Image generation
+export type ImageModel = 'midjourney' | 'dalle' | 'stablediffusion' | 'flux' | 'ideogram'
