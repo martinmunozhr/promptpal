@@ -60,6 +60,20 @@ export const FRAMEWORKS: Framework[] = [
     ],
   },
   {
+    id: 'relay',
+    name: 'Relay Gemini→Claude',
+    description: 'Flujo de 2 pasos — Gemini investiga/diseña (1M context + grounding), Claude Code ejecuta',
+    fields: [
+      { key: 'objetivo', label: 'Objetivo del trabajo', placeholder: 'Ej: Diseñar e implementar un sistema de autenticación con roles para la app Next.js + Supabase', multiline: true },
+      { key: 'repoContext', label: 'Contexto del repo / stack', placeholder: 'Ej: Next.js 16 App Router, JS puro (sin TS), Supabase, deploy en Vercel. Convenciones: CSS Modules, componentes en /component. Repo monolito de ~40 archivos.', multiline: true },
+      { key: 'geminiGem', label: 'Gem / modo de Gemini', placeholder: 'Ej: Gemini 2.5 Pro con Gem "LF Research". Activá Google Search grounding y aprovechá la ventana de 1M tokens para cargar docs + el repo completo.', multiline: true },
+      { key: 'geminiTask', label: 'Tarea para Gemini (investigar / diseñar)', placeholder: 'Ej: Investigá las mejores prácticas actuales de auth con Supabase + RLS, compará 2-3 enfoques con sus trade-offs y diseñá la arquitectura recomendada para nuestro caso.', multiline: true },
+      { key: 'artifact', label: 'Artefacto que entrega Gemini', placeholder: 'Ej: Un spec técnico en Markdown con: decisión de arquitectura (ADR), diagrama de flujo, esquema de tablas/RLS, y un plan de implementación por fases con archivos a tocar. Sin escribir código todavía.', multiline: true },
+      { key: 'claudeTask', label: 'Tarea para Claude Code (ejecutar)', placeholder: 'Ej: Implementá el plan fase por fase. Empezá por el esquema de Supabase, después los componentes de UI, después la lógica de sesión. Corré el build antes de cerrar cada fase.', multiline: true },
+      { key: 'constraints', label: 'Restricciones', placeholder: 'Ej: No instalar dependencias nuevas sin avisar. Mantener JS puro. Respetar la paleta violeta de LF. Feature branch, nunca push directo a main.', multiline: true, optional: true },
+    ],
+  },
+  {
     id: 'custom',
     name: 'Custom',
     description: 'Campos libres — agregá y remové secciones a medida',

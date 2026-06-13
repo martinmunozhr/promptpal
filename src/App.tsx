@@ -147,7 +147,7 @@ export default function App() {
   }, [prompt, handleSaveToFavorites])
 
   return (
-    <div className={clsx('min-h-screen flex flex-col', isDark ? 'dark bg-gray-950 text-gray-100' : 'bg-gray-50 text-gray-900')}>
+    <div className={clsx('min-h-screen flex flex-col', isDark ? 'dark lf-canvas text-gray-100' : 'bg-gray-50 text-gray-900')}>
       <Header isDark={isDark} onToggleTheme={toggleTheme} />
 
       <div className="flex flex-1 overflow-hidden" style={{ height: 'calc(100vh - 53px)' }}>

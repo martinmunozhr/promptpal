@@ -1,4 +1,4 @@
-export type FrameworkId = 'rtf' | 'crispe' | 'risen' | 'costar' | 'cot' | 'custom' | 'image'
+export type FrameworkId = 'rtf' | 'crispe' | 'risen' | 'costar' | 'cot' | 'relay' | 'custom' | 'image'
 
 export interface FieldDefinition {
   key: string

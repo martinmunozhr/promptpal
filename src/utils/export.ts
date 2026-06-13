@@ -10,7 +10,7 @@ export async function copyToClipboard(text: string): Promise<boolean> {
 }
 
 export function downloadAsMarkdown(prompt: string, framework: FrameworkId): void {
-  const content = `# Prompt — Framework: ${framework.toUpperCase()}\n\n${prompt}\n\n---\n_Generado con PromptForge_`
+  const content = `# Prompt — Framework: ${framework.toUpperCase()}\n\n${prompt}\n\n---\n_Generado con Laboral Forge — Promptpal_`
   download(content, `prompt-${Date.now()}.md`, 'text/markdown')
 }
 
@@ -28,7 +28,7 @@ export function downloadAsJSON(
     customFields,
     activeModifiers,
     generatedAt: new Date().toISOString(),
-    generatedBy: 'PromptForge',
+    generatedBy: 'Laboral Forge — Promptpal',
   }
   download(JSON.stringify(data, null, 2), `prompt-${Date.now()}.json`, 'application/json')
 }

@@ -4,6 +4,18 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ============================================================
+   LABORAL FORGE — tokens de marca (portados de la landing LF)
+   ============================================================ */
+:root {
+  --lf-bg-body: #0F0620;        /* violet deep — canvas base */
+  --lf-bg-soft: #1A0F38;        /* violet deep raised */
+  --lf-dot: rgba(196, 181, 253, 0.06);   /* dot grid sutil */
+  --lf-violet: #8B5CF6;
+  --lf-indigo: #6366F1;
+  --lf-violet-deep: #7C3AED;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -14,21 +26,60 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* ============================================================
+   LF CANVAS — fondo violet deep + dot grid sutil que se repite
+   en toda la app sin cortes (mismo patrón que el body de la
+   landing LF: radial dots 28px, attachment fixed). Encima se
+   suma un ambient glow violeta para dar profundidad.
+   ============================================================ */
+.lf-canvas {
+  background-color: var(--lf-bg-body);
+  background-image:
+    radial-gradient(ellipse 120% 80% at 50% -10%,
+      rgba(139, 92, 246, 0.16) 0%,
+      transparent 60%),
+    radial-gradient(circle at 1px 1px,
+      var(--lf-dot) 1px,
+      transparent 0);
+  background-size: 100% 100%, 28px 28px;
+  background-attachment: fixed;
+}
+
 .font-mono {
   font-family: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
 }
 
-/* Scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
+/* Scrollbar — thumb violeta tenue para cerrar con la paleta LF */
+::-webkit-scrollbar { width: 7px; height: 7px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
-.dark ::-webkit-scrollbar-thumb { background: #374151; }
+::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.32); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(139, 92, 246, 0.5); }
+.dark ::-webkit-scrollbar-thumb { background: rgba(139, 92, 246, 0.32); }
+
+/* Selección de texto en violeta LF */
+::selection { background: rgba(139, 92, 246, 0.32); color: #fff; }
 
 /* Focus ring */
 :focus-visible {
   outline: 2px solid #8b5cf6;
   outline-offset: 2px;
 }
+
+/* ============================================================
+   LF BORDERS — los componentes usan border-gray-700/800 de
+   Tailwind (gris neutro frío). En dark los remapeo a un borde
+   violeta tenue (el --bg-card-border de la landing LF) para que
+   el chrome cierre con el canvas violet deep. Scopeado a .dark
+   y reversible: si se quita este bloque, vuelven los grises.
+   ============================================================ */
+.dark .border-gray-800 { border-color: rgba(196, 181, 253, 0.13) !important; }
+.dark .border-gray-800\/50 { border-color: rgba(196, 181, 253, 0.08) !important; }
+.dark .border-gray-700 { border-color: rgba(196, 181, 253, 0.2) !important; }
+
+/* Superficies neutras (sidebars/header translúcidos) con un tinte
+   violeta deep en vez del gris azulado de Tailwind. */
+.dark .bg-gray-950\/80 { background-color: rgba(15, 6, 32, 0.8) !important; }
+.dark .bg-gray-900 { background-color: var(--lf-bg-soft) !important; }
 
 /* Textarea resize */
 textarea { resize: vertical; }

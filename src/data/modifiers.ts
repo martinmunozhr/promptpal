@@ -19,4 +19,12 @@ export const MODIFIERS: Modifier[] = [
   { id: 'sources', label: 'Citá fuentes', text: 'Indica cuando algo es una suposición vs. hecho establecido.' },
   { id: 'devil-advocate', label: 'Abogado del diablo', text: 'También presentá el argumento contrario o la perspectiva opuesta.' },
   { id: 'eli5', label: 'ELI5', text: 'Explicá como si el lector tuviera 10 años, sin tecnicismos.' },
+  // ── Coding / Relay Gemini→Claude ──
+  { id: 'grounding', label: 'Citá docs oficiales', text: 'Basate en documentación oficial y fuentes verificables. Indicá la versión de cada librería y linkeá la fuente cuando uses grounding.' },
+  { id: 'adr', label: 'Formato ADR', text: 'Documentá cada decisión técnica como ADR (contexto → opciones evaluadas → decisión → consecuencias).' },
+  { id: 'mermaid', label: 'Diagrama Mermaid', text: 'Incluí un diagrama en sintaxis Mermaid para representar el flujo o la arquitectura.' },
+  { id: 'phased-plan', label: 'Plan por fases', text: 'Entregá un plan de implementación dividido en fases pequeñas y verificables, con los archivos a tocar en cada una.' },
+  { id: 'no-code-yet', label: 'Sin código (solo diseño)', text: 'No escribas código todavía. Limitate a investigar, decidir y especificar.' },
+  { id: 'tests-first', label: 'Tests primero', text: 'Proponé los tests o criterios de aceptación antes de la implementación.' },
+  { id: 'file-by-file', label: 'Archivo por archivo', text: 'Listá los cambios agrupados por archivo, indicando qué se agrega, modifica o elimina en cada uno.' },
 ]

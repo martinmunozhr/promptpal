@@ -72,6 +72,77 @@ function assembleImagePrompt(fields: PromptFields): string {
   return subject
 }
 
+// ─── Modifiers → bloque de texto ───────────────────────────────────────────────
+
+function assembleModifierBlock(activeModifiers: ActiveModifier[]): string {
+  if (activeModifiers.length === 0) return ''
+  const modifierTexts = activeModifiers
+    .map(am => {
+      const mod = MODIFIERS.find(m => m.id === am.id)
+      if (!mod) return null
+      let text = mod.text
+      if (mod.hasInput && am.inputValue) {
+        text = text.replace('{input}', am.inputValue)
+      }
+      return text
+    })
+    .filter((t): t is string => t !== null)
+  if (modifierTexts.length === 0) return ''
+  return `**Instrucciones adicionales:**\n${modifierTexts.map(t => `- ${t}`).join('\n')}`
+}
+
+// ─── Relay Gemini → Claude Code ────────────────────────────────────────────────
+// Genera un prompt de 2 pasos: PASO 1 para pegar en Gemini (investiga/diseña
+// aprovechando su 1M context + grounding), PASO 2 para pasar a Claude Code con
+// el artefacto que devuelve Gemini.
+
+function assembleRelayPrompt(fields: PromptFields, activeModifiers: ActiveModifier[]): string {
+  const f = (k: string) => fields[k]?.trim() || ''
+  const objetivo = f('objetivo')
+  const repoContext = f('repoContext')
+  const geminiGem = f('geminiGem')
+  const geminiTask = f('geminiTask')
+  const artifact = f('artifact')
+  const claudeTask = f('claudeTask')
+  const constraints = f('constraints')
+
+  // Sin objetivo ni tareas no hay prompt útil todavía.
+  if (!objetivo && !geminiTask && !claudeTask) return ''
+
+  const out: string[] = []
+  out.push('# RELAY DE TRABAJO — Gemini → Claude Code')
+
+  if (objetivo) out.push(`## Objetivo\n${objetivo}`)
+
+  // ── PASO 1 — Gemini ──
+  const step1: string[] = []
+  step1.push('---\n\n## PASO 1 · Prompt para Gemini')
+  step1.push(
+    geminiGem
+      ? `> Pegá esto en Gemini. Setup: ${geminiGem}`
+      : '> Pegá esto en Gemini. Aprovechá la ventana de 1M tokens y activá Google Search grounding.'
+  )
+  if (repoContext) step1.push(`**Contexto del proyecto:**\n${repoContext}`)
+  if (geminiTask) step1.push(`**Tu tarea (investigá y diseñá, todavía no escribas código):**\n${geminiTask}`)
+  if (artifact) step1.push(`**Entregá un único artefacto con este formato:**\n${artifact}`)
+  if (constraints) step1.push(`**Restricciones a respetar en el diseño:**\n${constraints}`)
+  out.push(step1.join('\n\n'))
+
+  // ── PASO 2 — Claude Code ──
+  const step2: string[] = []
+  step2.push('---\n\n## PASO 2 · Prompt para Claude / Claude Code')
+  step2.push('> Cuando Gemini te devuelva el artefacto, pegalo en el bloque de abajo y pasá todo esto a Claude Code.')
+  if (repoContext) step2.push(`**Contexto del proyecto:**\n${repoContext}`)
+  step2.push('**Artefacto de diseño/investigación (salida de Gemini):**\n```\n[ ⬇ PEGÁ ACÁ LA SALIDA DE GEMINI ⬇ ]\n```')
+  if (claudeTask) step2.push(`**Tu tarea (ejecutá):**\n${claudeTask}`)
+  if (constraints) step2.push(`**Restricciones:**\n${constraints}`)
+  const mods = assembleModifierBlock(activeModifiers)
+  if (mods) step2.push(mods)
+  out.push(step2.join('\n\n'))
+
+  return out.join('\n\n')
+}
+
 // ─── Main assembler ───────────────────────────────────────────────────────────
 
 export function assemblePrompt(
@@ -81,6 +152,7 @@ export function assemblePrompt(
   activeModifiers: ActiveModifier[]
 ): string {
   if (frameworkId === 'image') return assembleImagePrompt(fields)
+  if (frameworkId === 'relay') return assembleRelayPrompt(fields, activeModifiers)
 
   const framework = FRAMEWORKS.find(f => f.id === frameworkId)
   if (!framework) return ''
@@ -102,23 +174,8 @@ export function assemblePrompt(
     }
   }
 
-  if (activeModifiers.length > 0) {
-    const modifierTexts = activeModifiers
-      .map(am => {
-        const mod = MODIFIERS.find(m => m.id === am.id)
-        if (!mod) return null
-        let text = mod.text
-        if (mod.hasInput && am.inputValue) {
-          text = text.replace('{input}', am.inputValue)
-        }
-        return text
-      })
-      .filter((t): t is string => t !== null)
-
-    if (modifierTexts.length > 0) {
-      parts.push(`**Instrucciones adicionales:**\n${modifierTexts.map(t => `- ${t}`).join('\n')}`)
-    }
-  }
+  const modBlock = assembleModifierBlock(activeModifiers)
+  if (modBlock) parts.push(modBlock)
 
   return parts.join('\n\n')
 }

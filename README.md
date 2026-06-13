@@ -1,8 +1,12 @@
-# PromptForge ⚡
+# Laboral Forge · Promptpal
 
 **Constructor visual de prompts para LLMs** — sin backend, sin costos, 100% en tu browser.
 
 > Armá prompts profesionales con frameworks probados, modificadores rápidos, calidad heurística y biblioteca de plantillas. La IA es opcional y siempre BYOK.
+
+**App en vivo:** https://martinmunozhr.github.io/promptpal/ · **Manual de uso:** [MANUAL.md](./MANUAL.md)
+
+> Fork de [facubelini/prompt-forge](https://github.com/facubelini/prompt-forge), adaptado a la identidad de Laboral Forge y extendido con el flujo Relay Gemini→Claude.
 
 ---
 
@@ -10,10 +14,11 @@
 
 ### Core (sin IA, sin costo)
 
-- **6 frameworks de prompting** con campos dinámicos: RTF, CRISPE, RISEN, CO-STAR, Chain of Thought y Custom (campos libres)
+- **8 frameworks de prompting** con campos dinámicos: RTF, CRISPE, RISEN, CO-STAR, Chain of Thought, **Relay Gemini→Claude**, Custom (campos libres) e Imagen
+- **Relay Gemini→Claude** — flujo de coding/arquitectura en 2 pasos: Gemini investiga y diseña (1M context + grounding), Claude Code ejecuta. Ver [MANUAL.md §4](./MANUAL.md)
 - **Preview en vivo** — panel lateral con el prompt ensamblado en tiempo real
-- **12 plantillas pre-armadas** por caso de uso: blog post SEO, análisis de código, resumen de documento, brainstorming, traducción, email profesional, debugging, copy publicitario, plan de estudio, entrevista, code review y prompt para imágenes
-- **18 modificadores rápidos** como chips clicables: "paso a paso", "con ejemplos", "límite de palabras", "tono formal/casual", "pros y contras", y más
+- **Plantillas pre-armadas** por caso de uso, incluyendo una categoría Relay (arquitectura, refactor, debug, migración)
+- **Modificadores rápidos** como chips clicables, con un grupo para coding: citá docs, formato ADR, diagrama Mermaid, plan por fases, tests primero, archivo por archivo
 - **Quality score (0–100)** heurístico con checklist visual: rol definido, tarea clara, contexto presente, formato especificado, restricciones
 - **Historial y favoritos** en localStorage con búsqueda por texto y filtro de favoritos
 - **Exportar**: copiar al portapapeles, descargar como `.md` o `.json`, generar link compartible (prompt encodeado en query string)
@@ -45,7 +50,7 @@ npm install
 npm run dev
 ```
 
-Abre en `http://localhost:5173`
+Abre en `http://localhost:5173/promptpal/`
 
 ## Build de producción
 
