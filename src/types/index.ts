@@ -88,9 +88,9 @@ export interface AISettings {
 export const DEFAULT_AI_SETTINGS: AISettings = {
   activeProvider: 'anthropic',
   providers: {
-    anthropic: { apiKey: '', model: 'claude-sonnet-4-5' },
+    anthropic: { apiKey: '', model: 'claude-sonnet-4-6' },
     openai: { apiKey: '', model: 'gpt-4o' },
-    gemini: { apiKey: '', model: 'gemini-2.0-flash' },
+    gemini: { apiKey: '', model: 'gemini-2.5-flash' },
     grok: { apiKey: '', model: 'grok-3-mini' },
     azure: { apiKey: '', model: 'gpt-4o', endpoint: '', deployment: 'gpt-4o' },
   },

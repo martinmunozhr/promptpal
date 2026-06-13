@@ -16,7 +16,7 @@ async function callAnthropic(settings: ProviderSettings, userMessage: string): P
       'anthropic-dangerous-direct-browser-access': 'true',
     },
     body: JSON.stringify({
-      model: settings.model || 'claude-sonnet-4-5',
+      model: settings.model || 'claude-sonnet-4-6',
       max_tokens: 2048,
       system: SYSTEM,
       messages: [{ role: 'user', content: userMessage }],
@@ -55,7 +55,7 @@ async function callOpenAI(settings: ProviderSettings, userMessage: string): Prom
 }
 
 async function callGemini(settings: ProviderSettings, userMessage: string): Promise<string> {
-  const model = settings.model || 'gemini-2.0-flash'
+  const model = settings.model || 'gemini-2.5-flash'
   const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${settings.apiKey}`
   const res = await fetch(url, {
     method: 'POST',

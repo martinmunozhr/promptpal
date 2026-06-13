@@ -13,6 +13,7 @@ interface TemplateSearchModalProps {
 export function TemplateSearchModal({ open, onClose, onLoad }: TemplateSearchModalProps) {
   const [search, setSearch] = useState('')
   const [selected, setSelected] = useState(0)
+  const [prevSearch, setPrevSearch] = useState('')
   const inputRef = useRef<HTMLInputElement>(null)
 
   const filtered = TEMPLATES.filter(t =>
@@ -21,17 +22,19 @@ export function TemplateSearchModal({ open, onClose, onLoad }: TemplateSearchMod
     )
   )
 
-  useEffect(() => {
-    if (open) {
-      setSearch('')
-      setSelected(0)
-      setTimeout(() => inputRef.current?.focus(), 50)
-    }
-  }, [open])
-
-  useEffect(() => {
+  // Reset de la selección cuando cambia la búsqueda — ajuste de estado en
+  // render (patrón recomendado de React), evita el efecto con setState.
+  if (search !== prevSearch) {
+    setPrevSearch(search)
     setSelected(0)
-  }, [search])
+  }
+
+  // Autofocus al montar. El componente se remonta en cada apertura (key en el
+  // padre), así que esto corre una sola vez por apertura sin tocar estado.
+  useEffect(() => {
+    const id = setTimeout(() => inputRef.current?.focus(), 50)
+    return () => clearTimeout(id)
+  }, [])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowDown') {

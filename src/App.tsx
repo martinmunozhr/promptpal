@@ -54,6 +54,9 @@ export default function App() {
   const [previewCollapsed, setPreviewCollapsed] = useState(false)
   const [savedToast, setSavedToast] = useState(false)
 
+  // Corre una sola vez al montar para hidratar desde un link compartido. Los
+  // setters de useLocalStorage son estables, así que la dep array vacía es
+  // intencional.
   useEffect(() => {
     const parsed = parseShareLink(window.location.search)
     if (parsed) {
@@ -63,6 +66,7 @@ export default function App() {
       if (parsed.activeModifiers) setActiveModifiers(parsed.activeModifiers)
       window.history.replaceState({}, '', window.location.pathname)
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const prompt = useMemo(
@@ -147,10 +151,10 @@ export default function App() {
   }, [prompt, handleSaveToFavorites])
 
   return (
-    <div className={clsx('min-h-screen flex flex-col', isDark ? 'dark lf-canvas text-gray-100' : 'bg-gray-50 text-gray-900')}>
+    <div className={clsx('h-screen flex flex-col', isDark ? 'dark lf-canvas text-gray-100' : 'bg-gray-50 text-gray-900')}>
       <Header isDark={isDark} onToggleTheme={toggleTheme} />
 
-      <div className="flex flex-1 overflow-hidden" style={{ height: 'calc(100vh - 53px)' }}>
+      <div className="flex flex-1 min-h-0 overflow-hidden">
         {/* Left sidebar */}
         <aside className={clsx(
           'border-r border-gray-800 flex-shrink-0 transition-all duration-200 overflow-hidden',
@@ -322,6 +326,7 @@ export default function App() {
       </div>
 
       <TemplateSearchModal
+        key={searchOpen ? 'search-open' : 'search-closed'}
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         onLoad={handleLoadTemplate}
